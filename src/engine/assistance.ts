@@ -2,7 +2,7 @@ export type Task = { person: string; role: string; state: 'Pendiente' | 'Aceptad
 export type State = { phase: 'idle' | 'travel' | 'check' | 'alert' | 'done'; left: number; next: number; interval: number; tasks: Task[]; logs: string[]; reason: string; contacts: string[]; elapsed: number; clock: number; started: number; ended: number; history: TripRecord[]; meta: TripMeta }
 export type TripMeta={destination:string;transport:string;reference:string;channel:'App'|'SMS'}
 export type TripRecord={id:number;started:number;ended:number;meta:TripMeta;logs:string[];reason:string;tasks:Task[]}
-export type Action = { type: 'start'; duration: number; interval: number; meta?: TripMeta; now?: number } | { type: 'tick'; amount: number } | { type: 'ok' | 'arrive' | 'reset'; channel?: 'App'|'SMS' } | {type:'deleteHistory'; id:number} | {type:'meta';meta:TripMeta} | { type: 'extend'; amount: number } | { type: 'interval'; minutes: number } | { type: 'alert'; reason: string; contacts?: string[] } | { type: 'contacts'; names: string[] } | { type: 'task'; index: number; accept: boolean } | { type: 'complete'; index: number; result: string }
+export type Action = { type: 'start'; duration: number; interval: number; meta?: TripMeta; now?: number } | { type: 'tick'; amount: number } | { type: 'ok' | 'arrive' | 'reset'; channel?: 'App'|'SMS' } | {type:'newTrip'} | {type:'deleteHistory'; id:number} | {type:'meta';meta:TripMeta} | { type: 'extend'; amount: number } | { type: 'interval'; minutes: number } | { type: 'alert'; reason: string; contacts?: string[] } | { type: 'contacts'; names: string[] } | { type: 'task'; index: number; accept: boolean } | { type: 'complete'; index: number; result: string }
 export const initial: State = { phase: 'idle', left: 0, next: 0, interval: 0, tasks: [], logs: [], reason: '', contacts: ['Valeria','Daniela','Lucía'], elapsed: 0, clock: Date.now(), started:0, ended:0, history:[], meta:{destination:'',transport:'',reference:'',channel:'App'} }
 function log(s: State, message: string): State { return { ...s, logs: [new Date(s.clock).toISOString()+' | '+message, ...s.logs] } }
 function alert(s: State, reason: string, contacts = s.contacts): State {
@@ -12,6 +12,7 @@ function alert(s: State, reason: string, contacts = s.contacts): State {
 export function reducer(s: State, a: Action): State {
   switch (a.type) {
     case 'reset': return {...initial,clock:Date.now()}
+    case 'newTrip': return s.phase==='done'?{...initial,clock:s.clock,history:s.history,contacts:s.contacts}:s
     case 'deleteHistory': return {...s,history:s.history.filter(h=>h.id!==a.id),...(s.phase==='done'&&s.started===a.id?{phase:'idle' as const,logs:[],tasks:[],started:0,ended:0,reason:''}: {})}
     case 'meta': return log({...s,meta:a.meta},'Datos del trayecto actualizados')
     case 'contacts': return {...s,contacts:a.names}
