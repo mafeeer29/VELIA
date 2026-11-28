@@ -1,6 +1,6 @@
 export type Task = { person: string; role: string; state: 'Pendiente' | 'Aceptada' | 'Rechazada' | 'Completada'; result?: string }
 export type State = { phase: 'idle' | 'travel' | 'check' | 'alert' | 'done'; left: number; next: number; interval: number; tasks: Task[]; logs: string[]; reason: string; contacts: string[]; elapsed: number }
-export type Action = { type: 'start'; duration: number; interval: number } | { type: 'tick'; amount: number } | { type: 'ok' | 'arrive' | 'reset' } | { type: 'extend'; amount: number } | { type: 'alert'; reason: string; contacts?: string[] } | { type: 'contacts'; names: string[] } | { type: 'task'; index: number; accept: boolean } | { type: 'complete'; index: number; result: string }
+export type Action = { type: 'start'; duration: number; interval: number } | { type: 'tick'; amount: number } | { type: 'ok' | 'arrive' | 'reset' } | { type: 'extend'; amount: number } | { type: 'interval'; minutes: number } | { type: 'alert'; reason: string; contacts?: string[] } | { type: 'contacts'; names: string[] } | { type: 'task'; index: number; accept: boolean } | { type: 'complete'; index: number; result: string }
 export const initial: State = { phase: 'idle', left: 0, next: 0, interval: 0, tasks: [], logs: [], reason: '', contacts: ['Valeria','Daniela','Lucía'], elapsed: 0 }
 function log(s: State, message: string): State { return { ...s, logs: [message, ...s.logs] } }
 function alert(s: State, reason: string, contacts = s.contacts): State {
@@ -21,6 +21,7 @@ export function reducer(s: State, a: Action): State {
       return { ...s, left, next }
     }
     case 'ok': if(s.left===0 && s.phase==='check') return log({...s,next:300},'Bienestar confirmado; confirma llegada o amplía el plazo'); return s.phase === 'check' || s.phase === 'travel' ? log({ ...s, phase: 'travel', next: Math.min(s.interval || s.left, s.left) }, 'Bienestar confirmado') : s
+    case 'interval': return s.phase==='travel'||s.phase==='check'?log({...s,interval:a.minutes*60,next:s.phase==='check'?s.next:Math.min(a.minutes*60||s.left,s.left)},a.minutes?'Confirmaciones cada '+a.minutes+' minutos':'Confirmación solo al llegar'):s
     case 'extend': return s.phase === 'travel' || s.phase === 'check' ? log({ ...s, left: s.left + a.amount * 60, phase: 'travel', next: Math.min(s.interval || s.left + a.amount * 60,s.left + a.amount * 60) }, 'Trayecto extendido ' + a.amount + ' min') : s
     case 'arrive': return s.phase !== 'idle' && s.phase !== 'done' ? log({ ...s, phase: 'done', left: 0, next: 0, tasks: [] }, 'Llegada confirmada; avisos de cierre simulados') : s
     case 'alert': return alert(s, a.reason, a.contacts)
