@@ -1,6 +1,6 @@
-export type Task = { person: string; role: string; state: 'Pendiente' | 'Aceptada' | 'Rechazada' }
+export type Task = { person: string; role: string; state: 'Pendiente' | 'Aceptada' | 'Rechazada' | 'Completada'; result?: string }
 export type State = { phase: 'idle' | 'travel' | 'check' | 'alert' | 'done'; left: number; next: number; interval: number; tasks: Task[]; logs: string[]; reason: string; contacts: string[]; elapsed: number }
-export type Action = { type: 'start'; duration: number; interval: number } | { type: 'tick'; amount: number } | { type: 'ok' | 'arrive' | 'reset' } | { type: 'extend'; amount: number } | { type: 'alert'; reason: string; contacts?: string[] } | { type: 'contacts'; names: string[] } | { type: 'task'; index: number; accept: boolean }
+export type Action = { type: 'start'; duration: number; interval: number } | { type: 'tick'; amount: number } | { type: 'ok' | 'arrive' | 'reset' } | { type: 'extend'; amount: number } | { type: 'alert'; reason: string; contacts?: string[] } | { type: 'contacts'; names: string[] } | { type: 'task'; index: number; accept: boolean } | { type: 'complete'; index: number; result: string }
 export const initial: State = { phase: 'idle', left: 0, next: 0, interval: 0, tasks: [], logs: [], reason: '', contacts: ['Valeria','Daniela','Lucía'], elapsed: 0 }
 function log(s: State, message: string): State { return { ...s, logs: [message, ...s.logs] } }
 function alert(s: State, reason: string, contacts = s.contacts): State {
@@ -24,6 +24,7 @@ export function reducer(s: State, a: Action): State {
     case 'extend': return s.phase === 'travel' || s.phase === 'check' ? log({ ...s, left: s.left + a.amount * 60, phase: 'travel', next: Math.min(s.interval || s.left + a.amount * 60,s.left + a.amount * 60) }, 'Trayecto extendido ' + a.amount + ' min') : s
     case 'arrive': return s.phase !== 'idle' && s.phase !== 'done' ? log({ ...s, phase: 'done', left: 0, next: 0, tasks: [] }, 'Llegada confirmada; avisos de cierre simulados') : s
     case 'alert': return alert(s, a.reason, a.contacts)
+    case 'complete': { const task=s.tasks[a.index]; if(s.phase!=='alert'||!task||task.state!=='Aceptada'||!a.result.trim())return s; return log({...s,tasks:s.tasks.map((t,i):Task=>i===a.index?{...t,state:'Completada',result:a.result.trim()}:t)},task.person+' completó su acción: '+a.result.trim()) }
     case 'task': {
       const task = s.tasks[a.index]
       if (s.phase !== 'alert' || !task || task.state !== 'Pendiente') return s
