@@ -1,3 +1,31 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
-:root{font-family:Inter,system-ui,sans-serif;color:#30243f;background:#f7f5f9;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;font-size:15px}
-*{box-sizing:border-box}body{margin:0;min-width:320px}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #9475ba;outline-offset:3px}h1,h2,h3{font-family:Manrope,system-ui,sans-serif;line-height:1.2;margin:0}p{line-height:1.55;margin:0}a{color:#654484}svg{flex-shrink:0}button{color:inherit} 
+@import "tailwindcss";
+@theme {
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-heading: Manrope, system-ui, sans-serif;
+  --color-plum: #30243f;
+  --color-violet: #654484;
+  --color-lavender: #9475ba;
+  --color-mist: #e8ddf5;
+  --color-canvas: #faf8fc;
+  --color-wellness: #39755a;
+  --color-danger: #a92d47;
+  --color-muted: #766783;
+  --color-line: #e7dfec;
+}
+@layer base {
+  body { @apply bg-canvas text-plum font-sans min-w-[320px] antialiased; }
+  h1,h2,h3 { @apply font-heading font-bold leading-tight; }
+  h1 { @apply text-3xl; }
+  h2 { @apply text-xl; }
+  h3 { @apply text-lg; }
+  p { @apply leading-relaxed; }
+  small { @apply text-xs text-muted leading-relaxed; }
+  button { @apply flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 font-semibold text-sm transition-colors cursor-pointer hover:bg-mist disabled:opacity-45 disabled:cursor-not-allowed; }
+  label { @apply flex flex-col gap-1.5 text-sm font-semibold; }
+  input,select,textarea { @apply w-full min-w-0 rounded-lg border border-line bg-canvas px-3 py-2.5 text-plum font-normal; }
+  textarea { @apply resize-y; }
+  a { @apply text-violet underline underline-offset-4; }
+  svg { @apply shrink-0; }
+  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { @apply outline-2 outline-offset-2 outline-lavender; }
+}
